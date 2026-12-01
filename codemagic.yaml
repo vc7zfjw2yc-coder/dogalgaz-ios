@@ -1,0 +1,30 @@
+workflows:
+  dogalgaz-ios:
+    name: Dogalgaz Takip iOS (imzasiz IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      node: 20
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Bagimliliklar
+        script: npm install
+      - name: iOS projesi
+        script: |
+          npx cap add ios
+          npx cap sync ios
+      - name: Simge ve izinler
+        script: |
+          cp ios-simge/AppIcon-512@2x.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Fatura karekodunu okumak icin kamera kullanilir" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string Fatura fotografi secmek icin galeri kullanilir" ios/App/App/Info.plist
+      - name: Imzasiz derle
+        script: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr "$CM_BUILD_DIR/Dogalgaz-Takip.ipa" Payload
+    artifacts:
+      - Dogalgaz-Takip.ipa
