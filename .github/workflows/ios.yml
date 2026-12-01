@@ -1,0 +1,33 @@
+name: iOS IPA olustur
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Bagimliliklar
+        run: npm install
+      - name: iOS projesi
+        run: |
+          npx cap add ios
+          npx cap sync ios
+      - name: Simge ve izinler
+        run: |
+          cp ios-simge/AppIcon-512@2x.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Fatura karekodunu okumak icin kamera kullanilir" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string Fatura fotografi secmek icin galeri kullanilir" ios/App/App/Info.plist
+      - name: Imzasiz derle
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr ../../Dogalgaz-Takip.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dogalgaz-takip-ipa
+          path: Dogalgaz-Takip.ipa
