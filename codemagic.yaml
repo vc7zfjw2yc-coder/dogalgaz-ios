@@ -37,3 +37,46 @@ workflows:
           ls -la "$CM_BUILD_DIR/Dogalgaz-Takip.ipa"
     artifacts:
       - Dogalgaz-Takip.ipa
+
+  dogalgaz-ios-bulut:
+    name: Dogalgaz Takip iOS BULUT (Claude sayfasi, esitlemeli)
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      node: 20
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Bagimliliklar
+        script: |
+          set -e
+          npm install
+      - name: Bulut ayari (Claude sayfasini acar)
+        script: |
+          set -e
+          cp bulut/capacitor.config.json capacitor.config.json
+          cat capacitor.config.json
+      - name: iOS projesi
+        script: |
+          set -e
+          npx cap add ios
+          npx cap sync ios
+      - name: Simge ve izinler
+        script: |
+          set -e
+          cp ios-simge/AppIcon-512@2x.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Fatura fotografi cekmek icin kamera kullanilir" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string Fatura fotografi secmek icin galeri kullanilir" ios/App/App/Info.plist
+      - name: Imzasiz derle
+        script: |
+          set -eo pipefail
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build IPHONEOS_DEPLOYMENT_TARGET=15.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build
+          APP=$(find build -type d -name "App.app" -path "*Release-iphoneos*" | head -1)
+          test -n "$APP" || { echo "HATA: App.app uretilmedi"; exit 1; }
+          rm -rf Payload && mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qr "$CM_BUILD_DIR/Faturalar-Bulut.ipa" Payload
+          ls -la "$CM_BUILD_DIR/Faturalar-Bulut.ipa"
+    artifacts:
+      - Faturalar-Bulut.ipa

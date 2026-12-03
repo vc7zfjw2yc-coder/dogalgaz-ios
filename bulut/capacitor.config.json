@@ -1,0 +1,18 @@
+{
+  "appId": "com.benim.dogalgaztakip.bulut",
+  "appName": "Faturalar",
+  "webDir": "www",
+  "server": {
+    "url": "https://claude.ai/artifact/B1uE5X53antWXm4GkoRsTD",
+    "allowNavigation": [
+      "claude.ai", "*.claude.ai", "*.anthropic.com",
+      "*.claudeusercontent.com", "*.claudemcpcontent.com",
+      "accounts.google.com", "*.google.com", "*.gstatic.com",
+      "appleid.apple.com", "*.apple.com"
+    ]
+  },
+  "ios": {
+    "overrideUserAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
+    "backgroundColor": "#0b1220"
+  }
+}
