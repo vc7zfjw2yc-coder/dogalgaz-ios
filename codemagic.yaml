@@ -27,7 +27,7 @@ workflows:
         script: |
           set -eo pipefail
           cd ios/App
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build IPHONEOS_DEPLOYMENT_TARGET=15.0 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build
           APP=$(find build -type d -name "App.app" -path "*Release-iphoneos*" | head -1)
           echo "Bulunan uygulama: $APP"
           test -n "$APP" || { echo "HATA: App.app uretilmedi"; exit 1; }
