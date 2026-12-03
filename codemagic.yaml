@@ -23,6 +23,10 @@ workflows:
           cp ios-simge/AppIcon-512@2x.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Fatura karekodunu okumak icin kamera kullanilir" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string Fatura fotografi secmek icin galeri kullanilir" ios/App/App/Info.plist
+      - name: iOS 27 sahne (UIScene) duzeltmesi
+        script: |
+          set -e
+          bash ios-sahne.sh
       - name: Imzasiz derle
         script: |
           set -eo pipefail
@@ -67,6 +71,10 @@ workflows:
           cp ios-simge/AppIcon-512@2x.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Fatura fotografi cekmek icin kamera kullanilir" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string Fatura fotografi secmek icin galeri kullanilir" ios/App/App/Info.plist
+      - name: iOS 27 sahne (UIScene) duzeltmesi
+        script: |
+          set -e
+          bash ios-sahne.sh
       - name: Imzasiz derle
         script: |
           set -eo pipefail
